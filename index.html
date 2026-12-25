@@ -2,29 +2,47 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<title>روما الشرق – الإدارة</title>
+<title>روما الشرق – دليل خدمات المدينة</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap">
 <style>
-:root{--bg:#EDEFEA;--sf:#fff;--ink:#23272B;--mu:#677078;--ln:#D5D9D3;--ac:#5A2A4D;--on:#fff;--so:#E3DAE0;--ok:#2F6B3F;--no:#8A3B3B;padding-top:env(safe-area-inset-top,0)}
-@media(prefers-color-scheme:dark){:root{--bg:#1B1E21;--sf:#262A2E;--ink:#ECEEEA;--mu:#9AA3AA;--ln:#3A4046;--ac:#D8A9CB;--on:#2A1624;--so:#3A2D37;--ok:#7CC48F;--no:#E39A9A}}
+:root{--bg:#EDEFEA;--sf:#fff;--ink:#23272B;--mu:#677078;--ln:#D5D9D3;--ac:#5A2A4D;--on:#fff;--so:#E3DAE0;--ok:#2F6B3F;--no:#8A3B3B;--st:#B8860B;padding-top:env(safe-area-inset-top,0)}
+@media(prefers-color-scheme:dark){:root{--bg:#1B1E21;--sf:#262A2E;--ink:#ECEEEA;--mu:#9AA3AA;--ln:#3A4046;--ac:#D8A9CB;--on:#2A1624;--so:#3A2D37;--ok:#7CC48F;--no:#E39A9A;--st:#E0B840}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Tajawal,system-ui,sans-serif;line-height:1.6}
-main{max-width:560px;margin:0 auto;padding:12px 16px 110px}
-button{font:inherit;color:inherit;cursor:pointer}
-h1{font-size:1.35rem;font-weight:800;margin:0}
-.hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:8px}
-.nav{position:fixed;inset-inline:0;bottom:0;background:var(--sf);border-top:1.5px solid var(--ln);display:flex;padding-bottom:env(safe-area-inset-bottom,0);z-index:5}
-.nav button{flex:1;background:none;border:0;padding:8px 2px;font-size:.78rem;color:var(--mu)}
-.nav button b{display:block;font-size:1.25rem}.nav .on{color:var(--ac);font-weight:800}
+main{max-width:560px;margin:0 auto;padding:0 16px 110px}
+button,a{font:inherit;color:inherit;cursor:pointer}
+:is(button,input,select,textarea,a):focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+h1{font-size:1.5rem;font-weight:800;margin:4px 0}h2{font-size:1.1rem;margin:0}
 input,select,textarea{width:100%;padding:12px;border:1.5px solid var(--ln);border-radius:10px;background:var(--sf);color:var(--ink);font:inherit}
 label{display:block;margin-bottom:10px;font-weight:500}label>input,label>select,label>textarea{margin-top:4px}
+.mu{color:var(--mu);font-size:.9rem}.meta{color:var(--mu);font-size:.9rem}
+.top{position:sticky;top:env(safe-area-inset-top,0);z-index:5;background:var(--bg);padding:12px 0 10px}
+.bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.bar b{font-size:1.4rem;font-weight:800}
+.ic{background:var(--sf);border:1.5px solid var(--ln);border-radius:50%;width:40px;height:40px;margin-inline-start:6px}
+.search{border-radius:12px;padding:13px 16px}
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
+.cat{background:var(--sf);border:1.5px solid var(--ln);border-radius:12px;padding:14px 4px;text-align:center;font-weight:500}.cat b{display:block;font-size:1.7rem;line-height:1.3}
+.duty{background:var(--ac);color:var(--on);border-radius:14px;padding:16px;margin-top:18px}.duty h3{margin:2px 0 10px;font-size:1.25rem}.duty small{opacity:.85}
+.duty a{display:inline-block;border-radius:10px;padding:8px 16px;font-weight:700;text-decoration:none;margin-inline-end:6px;background:var(--on);color:var(--ac)}
+.prow{margin:20px 0 10px}
+.item{display:block;width:100%;text-align:start;background:var(--sf);border:1.5px solid var(--ln);border-radius:12px;padding:13px 14px;margin-bottom:10px}
+.item h3{margin:0;font-size:1.05rem}
+.stars{color:var(--st);letter-spacing:2px}.st{font-weight:700;font-size:.85rem}.st.on{color:var(--ok)}.st.off{color:var(--no)}
+.tag,.bd{display:inline-block;background:var(--so);color:var(--ac);border-radius:8px;padding:0 10px;font-size:.85rem;font-weight:700}
+.btns{display:grid;gap:8px;margin:14px 0}
+.btns a,.mapb{text-align:center;text-decoration:none;display:block;background:var(--sf);border:1.5px solid var(--ln);border-radius:12px;padding:10px 4px;font-weight:700}
+.btns a.pri{background:var(--ac);color:var(--on);border-color:var(--ac)}
+.branch{border-top:1px solid var(--ln);padding:10px 0}.branch:first-child{border:0}
+.rate button{background:none;border:0;font-size:2.1rem;color:var(--ln);padding:0 3px}.rate button.on{color:var(--st)}
+.back{background:none;border:0;color:var(--ac);font-weight:700;padding:6px 0}
+.link{background:none;border:0;color:var(--ac);font-weight:700;padding:4px 0;text-decoration:none}
+.hd{display:flex;align-items:center;justify-content:space-between;margin:12px 0;gap:8px}
+.nav{position:fixed;inset-inline:0;bottom:0;background:var(--sf);border-top:1.5px solid var(--ln);display:flex;padding-bottom:env(safe-area-inset-bottom,0);z-index:5}
+.nav button{flex:1;background:none;border:0;padding:8px 2px;font-size:.76rem;color:var(--mu)}.nav button b{display:block;font-size:1.25rem}.nav .on{color:var(--ac);font-weight:800}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0}
-.chip{white-space:nowrap;background:var(--sf);border:1.5px solid var(--ln);border-radius:20px;padding:3px 14px}
-.chip.on{background:var(--ac);color:var(--on);border-color:var(--ac)}
+.chip{white-space:nowrap;background:var(--sf);border:1.5px solid var(--ln);border-radius:20px;padding:3px 14px}.chip.on{background:var(--ac);color:var(--on);border-color:var(--ac)}
 .it{background:var(--sf);border:1.5px solid var(--ln);border-radius:12px;padding:12px 14px;margin-bottom:10px;display:block;width:100%;text-align:start}
-.mu{color:var(--mu);font-size:.9rem}
-.bd{background:var(--so);color:var(--ac);border-radius:8px;padding:0 10px;font-size:.8rem;font-weight:700}
 .btn{background:var(--ac);color:var(--on);border:0;border-radius:12px;padding:13px 18px;font-weight:700;width:100%}
 .btn.alt{background:none;color:var(--ac);border:1.5px solid var(--ac)}.btn.del{background:none;color:var(--no);border:1.5px solid var(--no)}
 .sm{background:var(--sf);border:1.5px solid var(--ln);border-radius:10px;padding:6px 12px;font-weight:700}
@@ -43,31 +61,92 @@ label{display:block;margin-bottom:10px;font-weight:500}label>input,label>select,
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 const sb=supabase.createClient('https://davejcxmvugvgaqurubf.supabase.co','sb_publishable_eAViqfXackwS5VXNjkzkJg_Ri3fVpWp');
-const S={ok:0,tab:'shops',v:'list',q:'',fc:'',tr:0,dr:null,C:[],D:[],R:[],duty:[],date:new Date().toISOString().slice(0,10),toast:'',email:'',role:'',uid:'',P:[],uq:'',mine:0};
+
+const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const isStaff=()=>S.role==='admin'||S.role==='owner';
+const S={loading:1,err:'',mode:'app',role:'guest',uid:'',email:'',C:[],D:[],R:[],P:[],duty:[],dutyToday:[],date:today(),pv:'home',pback:'home',pcat:0,pid:0,pq:'',my:{},tab:'shops',v:'list',q:'',fc:'',tr:0,dr:null,uq:'',mine:0,toast:'',lm:0};
 const E=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const V=i=>document.getElementById(i).value;
 function say(m){S.toast=m;draw();setTimeout(()=>{S.toast='';draw()},2500)}
 function err(e){say('خطأ: '+(e.message||e))}
 const cn=id=>{const c=S.C.find(x=>x.id==id);return c?c.icon+' '+c.name:'—'};
+
 async function load(){
  const adm=S.role==='admin';
  const q=[sb.from('categories').select('*').order('sort_order'),
-  sb.from('shops').select('*,branches(*)').order('id')];
+  sb.from('shops').select('*,branches(*)').order('id'),
+  sb.from('duty_schedule').select('shop_id').eq('duty_date',today())];
  if(adm)q.push(sb.from('reports').select('*,shops(name)').order('created_at',{ascending:false}),sb.from('duty_schedule').select('shop_id').eq('duty_date',S.date),sb.from('profiles').select('*').order('created_at'));
  const r=await Promise.all(q);for(const x of r)if(x.error)throw x.error;
- S.C=r[0].data;S.D=r[1].data;if(adm){S.R=r[2].data;S.duty=r[3].data.map(x=>x.shop_id);S.P=r[4].data}
+ S.C=r[0].data;S.D=r[1].data;S.dutyToday=r[2].data.map(x=>x.shop_id);
+ if(adm){S.R=r[3].data;S.duty=r[4].data.map(x=>x.shop_id);S.P=r[5].data}
 }
 async function boot(){
+ S.loading=1;S.err='';draw();
  const {data}=await sb.auth.getSession();
- if(!data.session){S.ok=0;draw();return}
- const u=data.session.user;S.uid=u.id;S.email=u.email||'';
- const p=await sb.from('profiles').select('role').eq('id',S.uid).maybeSingle();
- S.role=p.data?p.data.role:'user';
- if(S.role!=='admin'&&S.role!=='owner'){S.ok=-1;draw();return}
- if(S.role==='owner')S.tab='shops';
- try{await load();S.ok=1}catch(e){S.ok=-2;S.msg=e.message}
- draw();
+ S.uid='';S.email='';S.role='guest';
+ if(data.session){const u=data.session.user;S.uid=u.id;S.email=u.email||'';
+  const p=await sb.from('profiles').select('role').eq('id',S.uid).maybeSingle();S.role=p.data?p.data.role:'user'}
+ if(!isStaff())S.mode='app';
+ try{await load()}catch(e){S.err=e.message||String(e)}
+ if(S.pv==='login'&&S.uid)S.pv='home';
+ S.loading=0;draw();
 }
+// ===== التطبيق للجميع =====
+const live=()=>S.D.filter(d=>!d.deleted_at);
+const bOpen=b=>{const h=new Date().getHours();return b.open_hour<=h&&h<b.close_hour};
+const sOpen=d=>d.branches.some(bOpen);
+const hrs=b=>b.open_hour==0&&b.close_hour==24?'24 ساعة':'من '+b.open_hour+' إلى '+b.close_hour;
+const stat=d=>sOpen(d)?'<span class="st on">مفتوح الآن</span>':'<span class="st off">مغلق</span>';
+const starsOf=r=>{const k=Math.round(r);return '★'.repeat(k)+'☆'.repeat(5-k)};
+const rl=d=>d.rating_count?`<span class="stars">${starsOf(d.rating_avg)}</span> ${Number(d.rating_avg).toFixed(1)} من ${d.rating_count} شخص`:'لا يوجد تقييم بعد';
+const catN=id=>{const c=S.C.find(x=>x.id==id);return c?c.name:''};
+const norm=s=>String(s||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
+const match=(d,q)=>{const h=norm([d.name,d.description,catN(d.category_id)].concat(d.branches.map(b=>b.name+' '+b.address)).join(' '));return norm(q).split(' ').filter(Boolean).every(w=>h.includes(w))};
+const intl=n=>{n=String(n).replace(/[^0-9+]/g,'');if(n[0]==='+')return n.slice(1);if(n.startsWith('00'))return n.slice(2);if(n[0]==='0')return '963'+n.slice(1);return n};
+const mapUrl=(d,b)=>/^https?:\/\//.test(b.map_url||'')?b.map_url:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(d.name+' '+b.address);
+function pCard(d){const a=d.branches[0]?d.branches[0].address:'';return `<button class="item" onclick="pOpen(${d.id})"><h3>${E(d.name)}</h3><div class="meta"><span class="tag">${E(catN(d.category_id))}</span> ${E(a)} · ${stat(d)}</div><div class="meta">${rl(d)}</div></button>`}
+function pgo(v){S.pback=S.pv;S.pv=v;S.pq='';scrollTo(0,0);draw()}
+function pcatGo(id){S.pcat=id;S.pback='home';S.pv='cat';S.pq='';scrollTo(0,0);draw()}
+function pBack(){S.pv=(S.pback&&S.pback!==S.pv)?S.pback:'home';scrollTo(0,0);draw()}
+async function pOpen(id){S.pback=S.pv==='shop'?'home':S.pv;S.pid=id;S.pv='shop';S.pq='';scrollTo(0,0);draw();
+ if(S.uid&&S.my[id]===undefined){const r=await sb.from('ratings').select('stars').eq('shop_id',id).maybeSingle();S.my[id]=r.data?r.data.stars:0;if(S.pv==='shop'&&S.pid==id)draw()}}
+function onSearch(v){S.pq=v;document.getElementById('pc').innerHTML=pContent()}
+function pHome(){const L=live(),duty=L.find(d=>S.dutyToday.includes(d.id)),open=L.filter(sOpen).slice(0,3),nw=L.slice().sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||''))).slice(0,3);
+ let h=`<div class="cats">${S.C.map(c=>`<button class="cat" onclick="pcatGo(${c.id})"><b>${E(c.icon)}</b>${E(c.name)}</button>`).join('')}</div>`;
+ if(duty)h+=`<div class="duty"><small>الصيدلية المناوبة اليوم</small><h3>${E(duty.name)}</h3>${duty.phone&&duty.phone.trim()?`<a href="tel:${E(duty.phone.replace(/\s/g,''))}">اتصال</a>`:''}<a href="#" onclick="pOpen(${duty.id});return false">التفاصيل</a></div>`;
+ if(!L.length)return h+'<div class="empty">لا يوجد محلات بعد.</div>';
+ return h+`<div class="prow"><h2>مفتوح الآن</h2></div>`+(open.length?open.map(pCard).join(''):'<div class="empty">لا يوجد محلات مفتوحة حالياً.</div>')+`<div class="prow"><h2>أحدث الإضافات</h2></div>`+nw.map(pCard).join('')}
+function pRes(){const l=live().filter(d=>match(d,S.pq));return `<div class="prow"><h2>النتائج (${l.length})</h2></div>`+(l.length?l.map(pCard).join(''):'<div class="empty">ما في نتائج. جرّب كلمة ثانية.</div>')}
+function pCat(){const c=S.C.find(x=>x.id==S.pcat),l=live().filter(d=>d.category_id==S.pcat);return `<button class="back" onclick="pBack()">‹ رجوع</button><h1>${c?E(c.icon+' '+c.name):''}</h1><p class="meta">${l.length} محلات</p>`+(l.length?l.map(pCard).join(''):'<div class="empty">ما في محلات بهالفئة بعد.</div>')}
+function pShop(){const d=live().find(x=>x.id==S.pid);if(!d)return '<button class="back" onclick="pBack()">‹ رجوع</button><div class="empty">المحل غير موجود.</div>';
+ const m=S.my[d.id]||0,acts=[];
+ if(d.phone&&d.phone.trim())acts.push(`<a class="pri" href="tel:${E(d.phone.replace(/\s/g,''))}">اتصال</a>`);
+ if(d.whatsapp&&d.whatsapp.trim())acts.push(`<a href="https://wa.me/${intl(d.whatsapp)}" target="_blank" rel="noopener">واتساب</a>`);
+ let h=`<button class="back" onclick="pBack()">‹ رجوع</button><h1>${E(d.name)}</h1><div class="meta"><span class="tag">${E(catN(d.category_id))}</span> ${stat(d)}</div><div class="meta">${rl(d)}</div>`;
+ if(acts.length)h+=`<div class="btns" style="grid-template-columns:repeat(${acts.length},1fr)">${acts.join('')}</div>`;
+ if(d.description)h+=`<p>${E(d.description)}</p>`;
+ h+=`<div class="prow"><h2>${d.branches.length>1?'الفروع':'الموقع والدوام'}</h2></div>`+d.branches.map(b=>`<div class="item" style="cursor:default"><b>${E(b.name)}</b><div class="meta">${E(b.address)} · ${hrs(b)}</div><div>${bOpen(b)?'<span class="st on">مفتوح الآن</span>':'<span class="st off">مغلق</span>'}</div><a class="mapb" style="margin-top:8px" href="${E(mapUrl(d,b))}" target="_blank" rel="noopener">🗺️ خريطة</a></div>`).join('');
+ h+=`<div class="prow"><h2>قيّم هالمحل</h2></div><div class="item" style="cursor:default">`+(S.uid?`<div class="rate">${[1,2,3,4,5].map(i=>`<button class="${m>=i?'on':''}" aria-label="${i} نجوم" onclick="pRate(${d.id},${i})">★</button>`).join('')}</div><div class="meta">تقييمك مجهول، ويُحسب مرة واحدة لكل حساب.</div>`:`<p class="meta" style="margin-top:0">التقييم بالنجوم فقط، ومجهول، بعد تسجيل الدخول.</p><button class="btn" onclick="pgo('login')">الدخول للتقييم</button>`)+`</div><button class="link" onclick="pReport(${d.id})">إبلاغ عن خطأ بالمعلومات</button>`;
+ return h}
+async function pRate(id,n){if(!S.uid){say('سجّل دخولك أول');return pgo('login')}
+ try{const o=await sb.from('ratings').select('id').eq('shop_id',id).maybeSingle();if(o.error)throw o.error;
+  const w=o.data?await sb.from('ratings').update({stars:n}).eq('id',o.data.id):await sb.from('ratings').insert({shop_id:id,stars:n});if(w.error)throw w.error;
+  const s=await sb.from('shops').select('rating_avg,rating_count').eq('id',id).single();if(s.error)throw s.error;
+  const d=S.D.find(x=>x.id==id);d.rating_avg=s.data.rating_avg;d.rating_count=s.data.rating_count;S.my[id]=n;say('تم حفظ تقييمك')}catch(e){say('تعذّر حفظ التقييم، حاول مرة ثانية')}}
+async function pReport(id){if(!S.uid){say('سجّل دخولك أول');return pgo('login')}
+ const t=(prompt('شو الخطأ؟ (رقم غلط، دوام تغيّر، محل سكّر…)')||'').trim();if(!t)return;
+ const r=await sb.from('reports').insert({shop_id:id,message:t.slice(0,500)});say(r.error?'تعذّر إرسال البلاغ':'وصل بلاغك، شكراً')}
+async function pDelete(){if(!confirm('رح ينحذف حسابك وكل تقييماتك وبلاغاتك نهائياً، وما في رجعة. متأكد؟'))return;
+ const r=await sb.rpc('delete_my_account');if(r.error)return say('تعذّر حذف الحساب: '+r.error.message);
+ try{await sb.auth.signOut()}catch(e){}location.reload()}
+const pFoot=()=>`<p class="mu"><a class="link" href="privacy.html">سياسة الخصوصية</a> · <a class="link" href="delete-account.html">حذف الحساب</a></p>`;
+function pLogin(){return `<button class="back" onclick="pBack()">‹ رجوع</button><h1>تسجيل الدخول</h1><p class="mu">للتقييم والإبلاغ فقط. التصفح بدون حساب.</p><button class="btn" onclick="login()">الدخول بحساب غوغل</button><div class="note">أو بإيميل وكلمة مرور</div><label>الإيميل<input id="le" type="email" dir="ltr" autocomplete="email"></label><label>كلمة المرور (8 أحرف على الأقل)<input id="lp" type="password" dir="ltr" autocomplete="current-password"></label><div class="two"><button class="btn" onclick="pwLogin()">دخول</button><button class="btn alt" onclick="pwSignup()">إنشاء حساب</button></div><p class="mu">الحساب الجديد يحتاج تأكيد الإيميل (يوصلك رابط على بريدك).</p>`}
+function pAcct(){const h=`<button class="back" onclick="pBack()">‹ رجوع</button><h1>حسابي</h1>`;
+ if(!S.uid)return h+`<p class="mu">سجّل دخولك لتقيّم المحلات وتبلّغ عن أي خطأ. تقييمك مجهول.</p><button class="btn" onclick="pgo('login')">تسجيل الدخول</button>`+pFoot();
+ return h+`<div class="item" style="cursor:default"><div dir="ltr">${E(S.email)}</div><div class="mu">${S.role==='admin'?'مدير':S.role==='owner'?'صاحب محل':'مستخدم'}</div></div>${isStaff()?`<button class="btn" onclick="S.mode='admin';draw()">🛠️ فتح الإدارة</button><div style="height:10px"></div>`:''}<button class="btn alt" onclick="logout()">تسجيل الخروج</button><p><button class="link" style="color:var(--no)" onclick="pDelete()">حذف حسابي وبياناتي</button></p>`+pFoot()}
+function pContent(){if(S.pq.trim())return pRes();return ({home:pHome,cat:pCat,shop:pShop,login:pLogin,acct:pAcct})[S.pv]()+(S.pv==='home'?pFoot():'')}
+function pApp(){return `<div class="top"><div class="bar"><b onclick="pgo('home')" style="cursor:pointer">روما الشرق</b><div><button class="ic" onclick="reload()" aria-label="تحديث">↻</button>${isStaff()?`<button class="ic" onclick="S.mode='admin';draw()" aria-label="الإدارة">🛠️</button>`:''}<button class="ic" onclick="pgo('acct')" aria-label="الحساب">👤</button></div></div><input id="psearch" class="search" type="search" placeholder="ابحث عن صيدلية، فرن، طبيب…" value="${E(S.pq)}" oninput="onSearch(this.value)" aria-label="بحث"></div><div id="pc">${pContent()}</div>`}
 const login=()=>sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});
 const logout=async()=>{await sb.auth.signOut();location.reload()};
 async function pwLogin(){const e=V('le').trim(),p=V('lp');if(!e||!p)return say('اكتب الإيميل وكلمة المرور');
@@ -141,17 +220,19 @@ async function setRole(id,r){const x=await sb.from('profiles').update({role:r}).
 // ----- البلاغات -----
 function reps(){const n=S.R.filter(r=>r.status==='new').length;return `<div class="hd"><h1>البلاغات (${n})</h1></div>${S.R.length?S.R.map(r=>`<div class="it" style="${r.status==='done'?'opacity:.55':''}"><b>${E(r.shops?r.shops.name:'—')}</b><div>${E(r.message)}</div><div class="mu">${r.created_at.slice(0,10)}</div><div class="row" style="margin:8px 0 0"><button class="sm" onclick="rep(${r.id},'${r.status==='new'?'done':'new'}')">${r.status==='new'?'تم الحل':'إعادة فتح'}</button><button class="sm" onclick="edit(${r.shop_id});tab('shops');edit(${r.shop_id})">فتح المحل</button></div></div>`).join(''):'<div class="empty">ما في بلاغات.</div>'}`}
 async function rep(id,st){const r=await sb.from('reports').update({status:st}).eq('id',id);if(r.error)return err(r.error);await reload()}
-// ----- الرسم -----
+
+// ===== الرسم =====
+function drawAdmin(m,nv){
+ const n=S.R.filter(r=>r.status==='new').length;
+ m.innerHTML=`<div class="hd"><button class="sm" onclick="S.mode='app';draw()">← التطبيق</button><span class="bd">${S.role==='admin'?'مدير':'صاحب محل'}</span></div>`+(S.tab==='shops'?(S.v==='form'?form():shops()):S.tab==='duty'?dutyTab():S.tab==='cats'?cats():S.tab==='users'?users():reps())+(S.tab==='shops'&&S.v==='list'?`<div class="note">${E(S.email)} · <button class="sm" onclick="logout()">خروج</button> <button class="sm" onclick="reload()">تحديث</button></div>`:'');
+ nv.innerHTML=(S.role==='admin'?[['shops','🏪','المحلات'],['duty','💊','المناوبات'],['cats','🗂️','الفئات'],['users','👥','المستخدمون'],['reps','🚩','بلاغات'+(n?' ('+n+')':'')]]:[['shops','🏪','المحلات']]).map(t=>`<button class="${S.tab===t[0]?'on':''}" onclick="tab('${t[0]}')"><b>${t[1]}</b>${t[2]}</button>`).join('')}
 function draw(){
- const m=document.getElementById('m'),nv=document.getElementById('nv');nv.innerHTML='';
- if(S.ok===0){m.innerHTML=`<div class="hd"><h1>روما الشرق – الإدارة</h1></div><p class="mu">للمدير وأصحاب المحلات المعتمدين فقط.</p><button class="btn" onclick="login()">الدخول بحساب غوغل</button><div class="note">أو بإيميل وكلمة مرور</div><label>الإيميل<input id="le" type="email" dir="ltr" autocomplete="email"></label><label>كلمة المرور (8 أحرف على الأقل)<input id="lp" type="password" dir="ltr" autocomplete="current-password"></label><div class="two"><button class="btn" onclick="pwLogin()">دخول</button><button class="btn alt" onclick="pwSignup()">إنشاء حساب</button></div><p class="mu">الحساب الجديد يحتاج تأكيد الإيميل، وما بيفتح اللوحة إلا بعد ما يعتمدك المدير.</p><div class="note">هاي صفحة الإدارة وأصحاب المحلات. للتصفح والتقييم افتح <a href="https://sameralmhethawi-sudo.github.io/roma-app/">التطبيق</a>.</div>`}
- else if(S.ok===-1){m.innerHTML=`<h1>حسابك مسجّل، بس بدون صلاحية</h1><p class="mu" dir="ltr">${E(S.email)}</p><p>هاي صفحة الإدارة وأصحاب المحلات. للتصفح والتقييم افتح <a href="https://sameralmhethawi-sudo.github.io/roma-app/">التطبيق</a>.</p><p class="mu">وإذا إنت صاحب محل، اطلب من المدير يعتمدك.</p><button class="btn alt" onclick="logout()">تسجيل الخروج</button>`}
- else if(S.ok===-2){m.innerHTML=`<h1>تعذّر تحميل البيانات</h1><p class="mu" dir="ltr">${E(S.msg||'')}</p><button class="btn" onclick="boot()">إعادة المحاولة</button>`}
- else{
-  m.innerHTML=(S.tab==='shops'?(S.v==='form'?form():shops()):S.tab==='duty'?dutyTab():S.tab==='cats'?cats():S.tab==='users'?users():reps())+(S.tab==='shops'&&S.v==='list'?`<div class="note">${E(S.email)} · <button class="sm" onclick="logout()">خروج</button> <button class="sm" onclick="reload()">تحديث</button></div>`:'');
-  const n=S.R.filter(r=>r.status==='new').length;
-  nv.innerHTML=(S.role==='admin'?[['shops','🏪','المحلات'],['duty','💊','المناوبات'],['cats','🗂️','الفئات'],['users','👥','المستخدمون'],['reps','🚩','بلاغات'+(n?' ('+n+')':'')]]:[['shops','🏪','المحلات']]).map(t=>`<button class="${S.tab===t[0]?'on':''}" onclick="tab('${t[0]}')"><b>${t[1]}</b>${t[2]}</button>`).join('')}
- document.getElementById('t').innerHTML=S.toast?`<div class="toast">${E(S.toast)}</div>`:'';
+ const m=document.getElementById('m'),nv=document.getElementById('nv');
+ if(S.loading){m.innerHTML='<div class="empty" style="padding-top:60px">جاري التحميل…</div>';nv.innerHTML=''}
+ else if(S.err){nv.innerHTML='';m.innerHTML=`<h1>تعذّر تحميل البيانات</h1><p class="mu" dir="ltr">${E(S.err)}</p><button class="btn" onclick="boot()">إعادة المحاولة</button>`}
+ else if(S.mode==='admin'&&isStaff())drawAdmin(m,nv);
+ else{nv.innerHTML='';m.innerHTML=pApp()}
+ document.getElementById('t').innerHTML=S.toast?`<div class="toast" role="status">${E(S.toast)}</div>`:'';
 }
 draw();boot();
 </script>
