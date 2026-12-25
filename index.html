@@ -43,46 +43,54 @@ label{display:block;margin-bottom:10px;font-weight:500}label>input,label>select,
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 const sb=supabase.createClient('https://davejcxmvugvgaqurubf.supabase.co','sb_publishable_eAViqfXackwS5VXNjkzkJg_Ri3fVpWp');
-const S={ok:0,tab:'shops',v:'list',q:'',fc:'',tr:0,dr:null,C:[],D:[],R:[],duty:[],date:new Date().toISOString().slice(0,10),toast:'',email:''};
+const S={ok:0,tab:'shops',v:'list',q:'',fc:'',tr:0,dr:null,C:[],D:[],R:[],duty:[],date:new Date().toISOString().slice(0,10),toast:'',email:'',role:'',uid:'',P:[],uq:'',mine:0};
 const E=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const V=i=>document.getElementById(i).value;
 function say(m){S.toast=m;draw();setTimeout(()=>{S.toast='';draw()},2500)}
 function err(e){say('خطأ: '+(e.message||e))}
 const cn=id=>{const c=S.C.find(x=>x.id==id);return c?c.icon+' '+c.name:'—'};
 async function load(){
- const [c,s,r,d]=await Promise.all([
-  sb.from('categories').select('*').order('sort_order'),
-  sb.from('shops').select('*,branches(*)').order('id'),
-  sb.from('reports').select('*,shops(name)').order('created_at',{ascending:false}),
-  sb.from('duty_schedule').select('shop_id').eq('duty_date',S.date)]);
- for(const x of [c,s,r,d])if(x.error)throw x.error;
- S.C=c.data;S.D=s.data;S.R=r.data;S.duty=d.data.map(x=>x.shop_id);
+ const adm=S.role==='admin';
+ const q=[sb.from('categories').select('*').order('sort_order'),
+  sb.from('shops').select('*,branches(*)').order('id')];
+ if(adm)q.push(sb.from('reports').select('*,shops(name)').order('created_at',{ascending:false}),sb.from('duty_schedule').select('shop_id').eq('duty_date',S.date),sb.from('profiles').select('*').order('created_at'));
+ const r=await Promise.all(q);for(const x of r)if(x.error)throw x.error;
+ S.C=r[0].data;S.D=r[1].data;if(adm){S.R=r[2].data;S.duty=r[3].data.map(x=>x.shop_id);S.P=r[4].data}
 }
 async function boot(){
  const {data}=await sb.auth.getSession();
  if(!data.session){S.ok=0;draw();return}
- S.email=data.session.user.email||'';
- const a=await sb.rpc('is_admin');
- if(a.error||!a.data){S.ok=-1;draw();return}
+ const u=data.session.user;S.uid=u.id;S.email=u.email||'';
+ const p=await sb.from('profiles').select('role').eq('id',S.uid).maybeSingle();
+ S.role=p.data?p.data.role:'user';
+ if(S.role!=='admin'&&S.role!=='owner'){S.ok=-1;draw();return}
+ if(S.role==='owner')S.tab='shops';
  try{await load();S.ok=1}catch(e){S.ok=-2;S.msg=e.message}
  draw();
 }
 const login=()=>sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});
 const logout=async()=>{await sb.auth.signOut();location.reload()};
+async function pwLogin(){const e=V('le').trim(),p=V('lp');if(!e||!p)return say('اكتب الإيميل وكلمة المرور');
+ const r=await sb.auth.signInWithPassword({email:e,password:p});if(r.error)return say('الدخول فشل: '+r.error.message);boot()}
+async function pwSignup(){const e=V('le').trim(),p=V('lp');if(!e)return say('اكتب الإيميل');if(p.length<8)return say('كلمة المرور 8 أحرف على الأقل');
+ const r=await sb.auth.signUp({email:e,password:p,options:{emailRedirectTo:location.origin+location.pathname}});
+ if(r.error)return say('تعذّر إنشاء الحساب: '+r.error.message);
+ if(r.data.user&&r.data.user.identities&&r.data.user.identities.length===0)return say('هالإيميل مسجّل من قبل، سجّل دخول');
+ say('وصلك إيميل تأكيد. أكّده ثم سجّل دخول.')}
 const reload=async()=>{try{await load()}catch(e){err(e)}draw()};
 function tab(x){S.tab=x;S.v='list';S.dr=null;scrollTo(0,0);draw()}
 // ----- المحلات -----
 const open_=d=>d.branches&&d.branches.length;
-function shopRow(d){return `<button class="it" onclick="edit(${d.id})"><b>${E(d.name)}</b> ${S.duty.includes(d.id)?'<span class="bd">مناوبة اليوم</span>':''}<div class="mu">${cn(d.category_id)} · ${d.branches.length} فروع${d.verified_at?' · تحقق: '+d.verified_at.slice(0,10):''}</div></button>`}
-function lst(){const q=S.q.trim();const l=S.D.filter(d=>(!!d.deleted_at)==!!S.tr&&(!S.fc||d.category_id==S.fc)&&(!q||(d.name+d.description).includes(q)));
+function shopRow(d){const ro=S.role==='owner'&&d.owner_id!==S.uid;return ro?`<div class="it"><b>${E(d.name)}</b><div class="mu">${cn(d.category_id)} · ${d.branches.length} فروع · للعرض فقط</div></div>`:`<button class="it" onclick="edit(${d.id})"><b>${E(d.name)}</b> ${S.duty.includes(d.id)?'<span class="bd">مناوبة اليوم</span>':''}<div class="mu">${cn(d.category_id)} · ${d.branches.length} فروع${d.verified_at?' · تحقق: '+d.verified_at.slice(0,10):''}</div></button>`}
+function lst(){const q=S.q.trim();const l=S.D.filter(d=>(!!d.deleted_at)==!!S.tr&&(!S.fc||d.category_id==S.fc)&&(!S.mine||d.owner_id===S.uid)&&(!q||(d.name+d.description).includes(q)));
  return l.length?l.map(d=>S.tr?`<div class="it"><b>${E(d.name)}</b><div class="mu">حُذف: ${d.deleted_at.slice(0,10)}</div><div class="row" style="margin:8px 0 0"><button class="sm" onclick="restore(${d.id})">استرجاع</button><button class="sm" style="color:var(--no)" onclick="purge(${d.id})">مسح نهائي</button></div></div>`:shopRow(d)).join(''):'<div class="empty">ما في محلات.</div>'}
 function onq(v){S.q=v;document.getElementById('lst').innerHTML=lst()}
 function shops(){return `<div class="hd"><h1>${S.tr?'المحذوفات':'المحلات'} (${S.D.filter(d=>!!d.deleted_at==!!S.tr).length})</h1>${S.tr?'':'<button class="add" onclick="edit(0)">+ محل جديد</button>'}</div>
-<input type="search" placeholder="ابحث باسم المحل" value="${E(S.q)}" oninput="onq(this.value)"><div class="chips"><button class="chip${S.tr?' on':''}" onclick="S.tr=S.tr?0:1;draw()">🗑️ المحذوفة</button>${S.C.map(c=>`<button class="chip${S.fc==c.id?' on':''}" onclick="S.fc=S.fc==${c.id}?'':${c.id};draw()">${E(c.icon)} ${E(c.name)}</button>`).join('')}</div><div id="lst">${lst()}</div>`}
+<input type="search" placeholder="ابحث باسم المحل" value="${E(S.q)}" oninput="onq(this.value)"><div class="chips">${S.role==='owner'?`<button class="chip${S.mine?' on':''}" onclick="S.mine=S.mine?0:1;draw()">محلاتي فقط</button>`:''}${S.role==='admin'?`<button class="chip${S.tr?' on':''}" onclick="S.tr=S.tr?0:1;draw()">🗑️ المحذوفة</button>`:''}${S.C.map(c=>`<button class="chip${S.fc==c.id?' on':''}" onclick="S.fc=S.fc==${c.id}?'':${c.id};draw()">${E(c.icon)} ${E(c.name)}</button>`).join('')}</div><div id="lst">${lst()}</div>`}
 function edit(id){const d=id?S.D.find(x=>x.id==id):null;
- S.dr=d?{id:d.id,name:d.name,cat:d.category_id,desc:d.description,ph:d.phone,wa:d.whatsapp,ver:0,br:d.branches.map(b=>({n:b.name,a:b.address,o:b.open_hour,c:b.close_hour,m:b.map_url}))}
- :{id:0,name:'',cat:S.C[0]&&S.C[0].id,desc:'',ph:'',wa:'',ver:0,br:[{n:'',a:'',o:8,c:22,m:''}]};S.v='form';scrollTo(0,0);draw()}
-function grab(){const d=S.dr;d.name=V('fn');d.cat=V('fc2');d.desc=V('fd');d.ph=V('fp');d.wa=V('fw');d.ver=document.getElementById('fv').checked;
+ S.dr=d?{id:d.id,name:d.name,cat:d.category_id,desc:d.description,ph:d.phone,wa:d.whatsapp,ver:0,owner:d.owner_id||'',br:d.branches.map(b=>({n:b.name,a:b.address,o:b.open_hour,c:b.close_hour,m:b.map_url}))}
+ :{id:0,name:'',cat:S.C[0]&&S.C[0].id,desc:'',ph:'',wa:'',ver:0,owner:'',br:[{n:'',a:'',o:8,c:22,m:''}]};S.v='form';scrollTo(0,0);draw()}
+function grab(){const d=S.dr;d.name=V('fn');d.cat=V('fc2');d.desc=V('fd');d.ph=V('fp');d.wa=V('fw');const fv=document.getElementById('fv');d.ver=fv?fv.checked:false;const fo=document.getElementById('fo');if(fo)d.owner=fo.value;
  d.br=d.br.map((b,i)=>({n:V('bn'+i),a:V('ba'+i),o:+V('bo'+i),c:+V('bc'+i),m:V('bm'+i)}))}
 const addBr=()=>{grab();S.dr.br.push({n:'',a:'',o:8,c:22,m:''});draw()};
 const rmBr=i=>{grab();if(S.dr.br.length<2)return say('لازم فرع واحد على الأقل');S.dr.br.splice(i,1);draw()};
@@ -94,12 +102,12 @@ function form(){const d=S.dr;
 <div class="two"><label>الهاتف<input id="fp" type="tel" dir="ltr" value="${E(d.ph)}"></label><label>واتساب<input id="fw" type="tel" dir="ltr" value="${E(d.wa)}"></label></div>
 <h2 style="font-size:1.1rem">الفروع</h2>${d.br.map((b,i)=>`<div class="br"><label>اسم الفرع<input id="bn${i}" value="${E(b.n)}" placeholder="الفرع الأول"></label><label>العنوان<input id="ba${i}" value="${E(b.a)}"></label><div class="two"><label>يفتح (0-24)<input id="bo${i}" type="number" min="0" max="24" value="${b.o}"></label><label>يسكّر (0-24)<input id="bc${i}" type="number" min="0" max="24" value="${b.c}"></label></div><label>رابط الخريطة (اختياري)<input id="bm${i}" dir="ltr" value="${E(b.m)}"></label><button class="sm" onclick="rmBr(${i})">حذف الفرع</button></div>`).join('')}
 <button class="btn alt" onclick="addBr()">+ إضافة فرع</button>
-<label class="ck" style="margin-top:14px"><input type="checkbox" id="fv"${d.ver?' checked':''}> تحققت من المعلومات الآن</label>
+${S.role==='admin'?`<label style="margin-top:14px">صاحب المحل<select id="fo"><option value="">— بدون —</option>${S.P.filter(p=>p.role==='owner').map(p=>`<option value="${p.id}"${p.id==d.owner?' selected':''}>${E(p.email||p.full_name)}</option>`).join('')}</select></label><label class="ck"><input type="checkbox" id="fv"${d.ver?' checked':''}> تحققت من المعلومات الآن</label>`:''}
 <button class="btn" onclick="saveShop()">حفظ</button>${d.id?'<div style="height:10px"></div><button class="btn del" onclick="delShop()">حذف المحل</button>':''}`}
 async function saveShop(){grab();const d=S.dr;if(!d.name.trim())return say('اكتب اسم المحل');
  const br=d.br.filter(b=>b.a.trim()||b.n.trim());if(!br.length)return say('أضف فرعاً واحداً بعنوانه');
  if(br.some(b=>b.o<0||b.o>24||b.c<0||b.c>24))return say('الساعات من 0 إلى 24');
- const row={name:d.name.trim(),category_id:+d.cat,description:d.desc,phone:d.ph.trim(),whatsapp:d.wa.trim()};if(d.ver)row.verified_at=new Date().toISOString();
+ const row={name:d.name.trim(),category_id:+d.cat,description:d.desc,phone:d.ph.trim(),whatsapp:d.wa.trim()};if(d.ver)row.verified_at=new Date().toISOString();if(S.role==='admin')row.owner_id=d.owner||null;else if(!d.id)row.owner_id=S.uid;
  let id=d.id,r;
  if(id){r=await sb.from('shops').update(row).eq('id',id);if(r.error)return err(r.error);r=await sb.from('branches').delete().eq('shop_id',id);if(r.error)return err(r.error)}
  else{r=await sb.from('shops').insert(row).select('id').single();if(r.error)return err(r.error);id=r.data.id}
@@ -126,19 +134,23 @@ async function mv(i,d){const j=i+d;if(j<0||j>=S.C.length)return;const a=S.C[i],b
  if(r[0].error||r[1].error)return err(r[0].error||r[1].error);await reload()}
 async function rmc(id){const r=await sb.from('categories').delete().eq('id',id);if(r.error)return say('انقل محلات هالفئة أول، أو ما بتنحذف');await reload()}
 async function addc(){const r=await sb.from('categories').insert({name:'فئة جديدة',icon:'📍',sort_order:S.C.length});if(r.error)return err(r.error);await reload()}
+// ----- المستخدمون -----
+function ulist(){const q=(S.uq||'').toLowerCase();return S.P.filter(p=>!q||(p.email||'').toLowerCase().includes(q)).map(p=>`<div class="it"><b dir="ltr">${E(p.email||'—')}</b> ${p.role!=='user'?`<span class="bd">${p.role==='admin'?'مدير':'صاحب محل'}</span>`:''}<div class="mu">${E(p.full_name||'')}</div>${p.role==='admin'?'':`<div class="row" style="margin:8px 0 0"><button class="sm" onclick="setRole('${p.id}','${p.role==='owner'?'user':'owner'}')">${p.role==='owner'?'إلغاء صفة صاحب محل':'اجعله صاحب محل'}</button></div>`}</div>`).join('')||'<div class="empty">ما في مستخدمين.</div>'}
+function users(){return `<div class="hd"><h1>المستخدمون</h1></div><input type="search" placeholder="ابحث بالإيميل" oninput="S.uq=this.value;document.getElementById('ul').innerHTML=ulist()"><div id="ul" style="margin-top:10px">${ulist()}</div><div class="note">«صاحب محل» يقدر يضيف ويعدّل محله فقط. اربط المحل بصاحبه من نموذج المحل.</div>`}
+async function setRole(id,r){const x=await sb.from('profiles').update({role:r}).eq('id',id);if(x.error)return err(x.error);await reload()}
 // ----- البلاغات -----
 function reps(){const n=S.R.filter(r=>r.status==='new').length;return `<div class="hd"><h1>البلاغات (${n})</h1></div>${S.R.length?S.R.map(r=>`<div class="it" style="${r.status==='done'?'opacity:.55':''}"><b>${E(r.shops?r.shops.name:'—')}</b><div>${E(r.message)}</div><div class="mu">${r.created_at.slice(0,10)}</div><div class="row" style="margin:8px 0 0"><button class="sm" onclick="rep(${r.id},'${r.status==='new'?'done':'new'}')">${r.status==='new'?'تم الحل':'إعادة فتح'}</button><button class="sm" onclick="edit(${r.shop_id});tab('shops');edit(${r.shop_id})">فتح المحل</button></div></div>`).join(''):'<div class="empty">ما في بلاغات.</div>'}`}
 async function rep(id,st){const r=await sb.from('reports').update({status:st}).eq('id',id);if(r.error)return err(r.error);await reload()}
 // ----- الرسم -----
 function draw(){
  const m=document.getElementById('m'),nv=document.getElementById('nv');nv.innerHTML='';
- if(S.ok===0){m.innerHTML=`<div class="hd"><h1>روما الشرق – الإدارة</h1></div><p>سجّل دخولك بحساب المدير.</p><button class="btn" onclick="login()">الدخول بحساب غوغل</button>`}
- else if(S.ok===-1){m.innerHTML=`<h1>ما عندك صلاحية</h1><p class="mu">${E(S.email)} مو حساب مدير.</p><button class="btn alt" onclick="logout()">تسجيل الخروج</button>`}
+ if(S.ok===0){m.innerHTML=`<div class="hd"><h1>روما الشرق – الإدارة</h1></div><p class="mu">للمدير وأصحاب المحلات المعتمدين فقط.</p><button class="btn" onclick="login()">الدخول بحساب غوغل</button><div class="note">أو بإيميل وكلمة مرور</div><label>الإيميل<input id="le" type="email" dir="ltr" autocomplete="email"></label><label>كلمة المرور (8 أحرف على الأقل)<input id="lp" type="password" dir="ltr" autocomplete="current-password"></label><div class="two"><button class="btn" onclick="pwLogin()">دخول</button><button class="btn alt" onclick="pwSignup()">إنشاء حساب</button></div><p class="mu">الحساب الجديد يحتاج تأكيد الإيميل، وما بيفتح اللوحة إلا بعد ما يعتمدك المدير.</p><div class="note">هاي صفحة الإدارة وأصحاب المحلات. للتصفح والتقييم افتح <a href="https://sameralmhethawi-sudo.github.io/roma-app/">التطبيق</a>.</div>`}
+ else if(S.ok===-1){m.innerHTML=`<h1>حسابك مسجّل، بس بدون صلاحية</h1><p class="mu" dir="ltr">${E(S.email)}</p><p>هاي صفحة الإدارة وأصحاب المحلات. للتصفح والتقييم افتح <a href="https://sameralmhethawi-sudo.github.io/roma-app/">التطبيق</a>.</p><p class="mu">وإذا إنت صاحب محل، اطلب من المدير يعتمدك.</p><button class="btn alt" onclick="logout()">تسجيل الخروج</button>`}
  else if(S.ok===-2){m.innerHTML=`<h1>تعذّر تحميل البيانات</h1><p class="mu" dir="ltr">${E(S.msg||'')}</p><button class="btn" onclick="boot()">إعادة المحاولة</button>`}
  else{
-  m.innerHTML=(S.tab==='shops'?(S.v==='form'?form():shops()):S.tab==='duty'?dutyTab():S.tab==='cats'?cats():reps())+(S.tab==='shops'&&S.v==='list'?`<div class="note">${E(S.email)} · <button class="sm" onclick="logout()">خروج</button> <button class="sm" onclick="reload()">تحديث</button></div>`:'');
+  m.innerHTML=(S.tab==='shops'?(S.v==='form'?form():shops()):S.tab==='duty'?dutyTab():S.tab==='cats'?cats():S.tab==='users'?users():reps())+(S.tab==='shops'&&S.v==='list'?`<div class="note">${E(S.email)} · <button class="sm" onclick="logout()">خروج</button> <button class="sm" onclick="reload()">تحديث</button></div>`:'');
   const n=S.R.filter(r=>r.status==='new').length;
-  nv.innerHTML=[['shops','🏪','المحلات'],['duty','💊','المناوبات'],['cats','🗂️','الفئات'],['reps','🚩','بلاغات'+(n?' ('+n+')':'')]].map(t=>`<button class="${S.tab===t[0]?'on':''}" onclick="tab('${t[0]}')"><b>${t[1]}</b>${t[2]}</button>`).join('')}
+  nv.innerHTML=(S.role==='admin'?[['shops','🏪','المحلات'],['duty','💊','المناوبات'],['cats','🗂️','الفئات'],['users','👥','المستخدمون'],['reps','🚩','بلاغات'+(n?' ('+n+')':'')]]:[['shops','🏪','المحلات']]).map(t=>`<button class="${S.tab===t[0]?'on':''}" onclick="tab('${t[0]}')"><b>${t[1]}</b>${t[2]}</button>`).join('')}
  document.getElementById('t').innerHTML=S.toast?`<div class="toast">${E(S.toast)}</div>`:'';
 }
 draw();boot();
