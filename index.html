@@ -60,7 +60,8 @@ label{display:block;margin-bottom:10px;font-weight:500}label>input,label>select,
 <main id="m"></main><nav class="nav" id="nv"></nav><div id="t"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-const sb=supabase.createClient('https://davejcxmvugvgaqurubf.supabase.co','sb_publishable_eAViqfXackwS5VXNjkzkJg_Ri3fVpWp');
+const EMBED=new URLSearchParams(location.search).get('embed')==='1';
+const sb=supabase.createClient('https://davejcxmvugvgaqurubf.supabase.co','sb_publishable_eAViqfXackwS5VXNjkzkJg_Ri3fVpWp',EMBED?{auth:{autoRefreshToken:false,persistSession:false,detectSessionInUrl:false}}:undefined);
 
 const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const isStaff=()=>S.role==='admin'||S.role==='owner';
@@ -84,14 +85,16 @@ async function load(){
 async function boot(){
  S.loading=1;S.err='';draw();
  const {data}=await sb.auth.getSession();
+ if(EMBED&&!data.session){S.loading=1;draw();return}
  S.uid='';S.email='';S.role='guest';
  if(data.session){const u=data.session.user;S.uid=u.id;S.email=u.email||'';
   const p=await sb.from('profiles').select('role').eq('id',S.uid).maybeSingle();S.role=p.data?p.data.role:'user'}
- if(!isStaff())S.mode='app';
+ if(EMBED)S.mode=isStaff()?'admin':'app';else if(!isStaff())S.mode='app';
  try{await load()}catch(e){S.err=e.message||String(e)}
  if(S.pv==='login'&&S.uid)S.pv='home';
  S.loading=0;draw();
 }
+window.appLogin=async(a,r)=>{const x=await sb.auth.setSession({access_token:a,refresh_token:r});if(x.error){S.loading=0;S.err=x.error.message;draw();return}await boot()};
 // ===== التطبيق للجميع =====
 const live=()=>S.D.filter(d=>!d.deleted_at);
 const bOpen=b=>{const n=new Date(),h=n.getHours()+n.getMinutes()/60;return Number(b.open_hour)<=h&&h<Number(b.close_hour)};
@@ -226,12 +229,13 @@ async function rep(id,st){const r=await sb.from('reports').update({status:st}).e
 // ===== الرسم =====
 function drawAdmin(m,nv){
  const n=S.R.filter(r=>r.status==='new').length;
- m.innerHTML=`<div class="hd"><button class="sm" onclick="S.mode='app';draw()">← التطبيق</button><span class="bd">${S.role==='admin'?'مدير':'صاحب محل'}</span></div>`+(S.tab==='shops'?(S.v==='form'?form():shops()):S.tab==='duty'?dutyTab():S.tab==='cats'?cats():S.tab==='users'?users():reps())+(S.tab==='shops'&&S.v==='list'?`<div class="note">${E(S.email)} · <button class="sm" onclick="logout()">خروج</button> <button class="sm" onclick="reload()">تحديث</button></div>`:'');
+ m.innerHTML=`<div class="hd">${EMBED?'<span></span>':`<button class="sm" onclick="S.mode='app';draw()">← التطبيق</button>`}<span class="bd">${S.role==='admin'?'مدير':'صاحب محل'}</span></div>`+(S.tab==='shops'?(S.v==='form'?form():shops()):S.tab==='duty'?dutyTab():S.tab==='cats'?cats():S.tab==='users'?users():reps())+(S.tab==='shops'&&S.v==='list'?`<div class="note">${E(S.email)}${EMBED?'':' · <button class="sm" onclick="logout()">خروج</button>'} <button class="sm" onclick="reload()">تحديث</button></div>`:'');
  nv.innerHTML=(S.role==='admin'?[['shops','🏪','المحلات'],['duty','💊','المناوبات'],['cats','🗂️','الفئات'],['users','👥','المستخدمون'],['reps','🚩','بلاغات'+(n?' ('+n+')':'')]]:[['shops','🏪','المحلات']]).map(t=>`<button class="${S.tab===t[0]?'on':''}" onclick="tab('${t[0]}')"><b>${t[1]}</b>${t[2]}</button>`).join('')}
 function draw(){
  const m=document.getElementById('m'),nv=document.getElementById('nv');
  if(S.loading){m.innerHTML='<div class="empty" style="padding-top:60px">جاري التحميل…</div>';nv.innerHTML=''}
  else if(S.err){nv.innerHTML='';m.innerHTML=`<h1>تعذّر تحميل البيانات</h1><p class="mu" dir="ltr">${E(S.err)}</p><button class="btn" onclick="boot()">إعادة المحاولة</button>`}
+ else if(EMBED&&!isStaff()){nv.innerHTML='';m.innerHTML='<h1>ما عندك صلاحية</h1><p class="mu">هاي الصفحة لأصحاب المحلات والمدير فقط.</p>'}
  else if(S.mode==='admin'&&isStaff())drawAdmin(m,nv);
  else{nv.innerHTML='';m.innerHTML=pApp()}
  document.getElementById('t').innerHTML=S.toast?`<div class="toast" role="status">${E(S.toast)}</div>`:'';
